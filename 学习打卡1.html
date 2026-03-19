@@ -1,0 +1,555 @@
+<!-- ================= 孩子独立打卡页面 ================= -->
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习打卡 · 宝贝版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Neue', 'Chalkboard SE', cursive, sans-serif;
+        }
+        body {
+            background: #fef3e4;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .child-container {
+            max-width: 750px;
+            width: 100%;
+            background: #fffbf2;
+            border-radius: 60px;
+            box-shadow: 0 25px 30px #eaccad;
+            padding: 25px 20px;
+            border: 6px solid #fdd99f;
+        }
+        h1 {
+            font-size: 2.6rem;
+            color: #b45f2b;
+            text-align: center;
+            text-shadow: 3px 3px 0 #ffcd81;
+            margin-bottom: 15px;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .stats-card {
+            background: #ffdfa7;
+            border-radius: 60px;
+            padding: 12px 25px;
+            display: flex;
+            gap: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #5d3a1b;
+            border: 4px solid #f5b65c;
+        }
+        .stats-card span {
+            background: white;
+            padding: 5px 20px;
+            border-radius: 50px;
+            border: 2px solid #d18f3f;
+        }
+        .summary-btn {
+            background: #ffb882;
+            border: 4px solid #d46f2c;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #9f551e;
+        }
+        .calendar-panel {
+            background: #fff8e9;
+            border-radius: 50px;
+            border: 5px solid #f7b773;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .month-nav {
+            background: #f5cf9f;
+            border: 3px solid #b4692a;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+        .weekday {
+            font-weight: 800;
+            color: #b45f2b;
+        }
+        .cal-day {
+            background: #f5e0be;
+            padding: 10px 0;
+            border-radius: 30px;
+            font-weight: bold;
+            position: relative;
+        }
+        .cal-day.completed-mark::after {
+            content: "✓";
+            position: absolute;
+            bottom: -2px;
+            right: 8px;
+            color: #1d7e1d;
+            font-size: 1.4rem;
+        }
+        .date-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .date-tab {
+            background: #fce2b1;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 3px solid #d9a066;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #633e1a;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b2722e;
+        }
+        .date-tab.active {
+            background: #fb9e4e;
+            color: white;
+            border-color: #a55012;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #6b3816;
+        }
+        .date-tab.completed-all {
+            background: #b1d8a5;
+            border-color: #548235;
+        }
+        .date-tab.locked {
+            opacity: 0.7;
+            background: #c0b6a8;
+            border-color: #8b7a66;
+            pointer-events: none;
+        }
+        .cheer-message {
+            background: #fbe39b;
+            border-radius: 50px;
+            padding: 15px 25px;
+            text-align: center;
+            font-size: 1.9rem;
+            color: #2e4a2e;
+            border: 5px solid #f09224;
+            margin: 15px 0;
+        }
+        .subject-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .subject-card {
+            border-radius: 40px;
+            border: 4px solid;
+            overflow: hidden;
+            background: white;
+        }
+        .subject-header {
+            padding: 12px 22px;
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 3px dashed rgba(0,0,0,0.1);
+        }
+        .task-list {
+            padding: 15px;
+            background: #fffcf0;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff7e6;
+            margin: 8px 0;
+            padding: 8px 15px 8px 25px;
+            border-radius: 60px;
+            border: 2px solid #dbbc89;
+            font-size: 1.3rem;
+        }
+        .task-actions button {
+            background: #fff0cf;
+            border: 3px solid #cb9e6b;
+            border-radius: 40px;
+            padding: 8px 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #a07441;
+        }
+        .complete-btn {
+            background: #b8e0b8 !important;
+            border-color: #479147 !important;
+            box-shadow: 0 4px 0 #2d6b2d !important;
+        }
+        .complete-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+        }
+        .subject-chinese { border-color: #e1564a; background: #ffcdc9; }
+        .subject-math { border-color: #4293d3; background: #c9e2ff; }
+        .subject-english { border-color: #6bba5e; background: #d1f5cc; }
+        .subject-other { border-color: #b481d1; background: #ebd6ff; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.2);
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        .modal-content {
+            background: #fff8e7;
+            border-radius: 80px;
+            padding: 40px 50px;
+            text-align: center;
+            border: 10px solid #ffb882;
+        }
+        .modal-content h2 { font-size: 4rem; color: #c2431b; }
+        .big-emoji { font-size: 6rem; }
+    </style>
+</head>
+<body>
+    <div class="child-container" id="childApp">
+        <h1>🧸 宝贝学习打卡 🌟</h1>
+        <div class="top-bar">
+            <div class="stats-card">
+                <span>✅ <span id="childCompleted">0</span>/<span id="childTotal">0</span></span>
+                <span>📅 今日进度</span>
+            </div>
+            <button id="childSummaryBtn" class="summary-btn">📅 我的汇总</button>
+        </div>
+        <div id="childCalendarPanel" class="calendar-panel">
+            <div class="calendar-header">
+                <button id="childPrevMonth" class="month-nav">◀ 上月</button>
+                <span id="childCurrentMonthYear" style="font-size:1.4rem;">2025年3月</span>
+                <button id="childNextMonth" class="month-nav">下月 ▶</button>
+            </div>
+            <div class="calendar-grid" id="childCalendarDays"></div>
+            <p style="margin-top:12px;">✅ 标记表示当天全部完成</p>
+        </div>
+        <div class="date-tabs" id="dateTabsChild"></div>
+        <div id="motivationChild" class="cheer-message" style="display: none;"></div>
+        <div id="subjectContainerChild" class="subject-grid"></div>
+        <div id="fireworkModalChild" class="modal">
+            <div class="modal-content">
+                <div class="big-emoji">🎆✨🎇</div>
+                <h2>DONE</h2>
+                <div class="big-emoji">🎉🎊🧨</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const subjects = [
+                { key: 'chinese', name: '语文', icon: '📖', colorClass: 'subject-chinese' },
+                { key: 'math', name: '数学', icon: '🧮', colorClass: 'subject-math' },
+                { key: 'english', name: '英语', icon: '🦊', colorClass: 'subject-english' },
+                { key: 'other', name: '其他', icon: '🎨', colorClass: 'subject-other' }
+            ];
+
+            const cheerMessages = [
+                '🌟 全完成啦！你超棒！', '🎈 今日打卡小冠军！', '🌈 坚持的力量！', 
+                '🏆 所有任务消灭！', '🦸 超级自律的一天！', '🌺 又进步啦',
+                '🍭 任务全通关！好厉害', '🐼 专注力💯', '🦄 今日小学霸',
+                '🚀 向着目标又近一步', '🎯 全垒打！恭喜～', '🍀 积累每一天',
+                '⭐ 闪闪发光', '🧸 执行力超强', '🎨 完美作品'
+            ];
+
+            // 正确的默认任务配置
+            function getDefaultTasks() {
+                return {
+                    chinese: [
+                        { id: 'c1', text: '校内作业', completed: false },
+                        { id: 'c2', text: '阅读', completed: false },
+                        { id: 'c3', text: '目录回忆', completed: false }
+                    ],
+                    math: [
+                        { id: 'm1', text: '校内作业', completed: false },
+                        { id: 'm2', text: '口算', completed: false },
+                        { id: 'm3', text: '洋葱学员', completed: false },
+                        { id: 'm4', text: '目录回忆', completed: false }
+                    ],
+                    english: [
+                        { id: 'e1', text: '校内作业', completed: false },
+                        { id: 'e2', text: '绘本阅读', completed: false },
+                        { id: 'e3', text: '背单词', completed: false },
+                        { id: 'e4', text: '目录回忆', completed: false }
+                    ],
+                    other: [
+                        { id: 'o1', text: '蹲腿', completed: false },
+                        { id: 'o2', text: '能量循环', completed: false },
+                        { id: 'o3', text: '跳绳', completed: false }
+                    ]
+                };
+            }
+
+            let dates = [];
+            let currentDate = '';
+            let tasksByDate = {};
+            let childCurrentMonth = new Date();
+
+            function initDates() {
+                const today = new Date();
+                dates = [];
+                for (let i = 0; i < 7; i++) {
+                    let d = new Date(today);
+                    d.setDate(today.getDate() + i);
+                    dates.push(`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+                }
+                currentDate = dates[0];
+            }
+
+            function loadData() {
+                const stored = localStorage.getItem('learningChecklist_final_v6');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (parsed.dates && parsed.tasksByDate && parsed.currentDate) {
+                            dates = parsed.dates;
+                            currentDate = parsed.currentDate;
+                            tasksByDate = parsed.tasksByDate;
+                            dates.forEach(d => {
+                                if (!tasksByDate[d]) tasksByDate[d] = JSON.parse(JSON.stringify(getDefaultTasks()));
+                                else subjects.forEach(s => {
+                                    if (!Array.isArray(tasksByDate[d][s.key])) tasksByDate[d][s.key] = [];
+                                });
+                            });
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                initDates();
+                tasksByDate = {};
+                dates.forEach(d => tasksByDate[d] = JSON.parse(JSON.stringify(getDefaultTasks())));
+                saveData();
+            }
+
+            function saveData() {
+                localStorage.setItem('learningChecklist_final_v6', JSON.stringify({ dates, currentDate, tasksByDate }));
+            }
+
+            function isDateLocked(dateStr) {
+                const [m,d] = dateStr.split('-').map(Number);
+                const now = new Date();
+                return now > new Date(now.getFullYear(), m-1, d, 23, 59, 59);
+            }
+
+            function isFutureDate(dateStr) {
+                const [m,d] = dateStr.split('-').map(Number);
+                const today = new Date(); today.setHours(0,0,0,0);
+                return new Date(today.getFullYear(), m-1, d) > today;
+            }
+
+            function isPastDate(dateStr) {
+                const [m,d] = dateStr.split('-').map(Number);
+                const today = new Date(); today.setHours(0,0,0,0);
+                return new Date(today.getFullYear(), m-1, d) < today;
+            }
+
+            function getDayStats(date) {
+                const day = tasksByDate[date] || getDefaultTasks();
+                let total = 0, completed = 0;
+                subjects.forEach(s => {
+                    const list = day[s.key] || [];
+                    total += list.length;
+                    completed += list.filter(t => t.completed).length;
+                });
+                return { total, completed };
+            }
+
+            function renderChild() {
+                renderDateTabs();
+                renderStatsAndMotivation();
+                renderSubjectCards();
+                if (document.getElementById('childCalendarPanel').style.display === 'block') {
+                    renderChildCalendar();
+                }
+            }
+
+            function renderDateTabs() {
+                const tabsDiv = document.getElementById('dateTabsChild');
+                tabsDiv.innerHTML = '';
+                dates.forEach(date => {
+                    const { total, completed } = getDayStats(date);
+                    const allCompleted = (total > 0 && completed === total);
+                    const locked = isDateLocked(date);
+                    let cls = 'date-tab';
+                    if (date === currentDate) cls += ' active';
+                    if (allCompleted && !locked) cls += ' completed-all';
+                    if (locked) cls += ' locked';
+
+                    const tab = document.createElement('span');
+                    tab.className = cls;
+                    let displayText = date + (date === dates[0] ? ' (今天)' : '');
+                    if (allCompleted) displayText += ' 🌸';
+                    tab.textContent = displayText;
+                    tab.dataset.date = date;
+                    tab.addEventListener('click', (e) => {
+                        currentDate = e.target.dataset.date;
+                        saveData();
+                        renderChild();
+                    });
+                    tabsDiv.appendChild(tab);
+                });
+            }
+
+            function renderStatsAndMotivation() {
+                const { total, completed } = getDayStats(currentDate);
+                document.getElementById('childCompleted').innerText = completed;
+                document.getElementById('childTotal').innerText = total;
+
+                const motivDiv = document.getElementById('motivationChild');
+                const locked = isDateLocked(currentDate);
+                const future = isFutureDate(currentDate);
+                if (!locked && !future && total > 0 && completed === total) {
+                    const idx = parseInt(currentDate.replace('-','')) % cheerMessages.length;
+                    motivDiv.style.display = 'block';
+                    motivDiv.innerHTML = `${cheerMessages[idx]} 🎯 <span style="background:#ffddb0;border-radius:40px;padding:8px20px;">去盖章领奖👑</span>`;
+                } else {
+                    motivDiv.style.display = 'none';
+                }
+            }
+
+            function renderSubjectCards() {
+                const container = document.getElementById('subjectContainerChild');
+                container.innerHTML = '';
+                const dayTasks = tasksByDate[currentDate] || getDefaultTasks();
+                const locked = isDateLocked(currentDate);
+                const future = isFutureDate(currentDate);
+                const past = isPastDate(currentDate);
+                const disableComplete = locked || future || past;
+
+                subjects.forEach(sub => {
+                    const tasks = dayTasks[sub.key] || [];
+                    const card = document.createElement('div');
+                    card.className = `subject-card ${sub.colorClass}`;
+                    const header = document.createElement('div');
+                    header.className = 'subject-header';
+                    header.innerHTML = `<span class="icon">${sub.icon}</span> ${sub.name}`;
+                    card.appendChild(header);
+                    const listDiv = document.createElement('div');
+                    listDiv.className = 'task-list';
+
+                    tasks.forEach(task => {
+                        const item = document.createElement('div');
+                        item.className = 'task-item';
+                        const content = document.createElement('span');
+                        content.innerText = task.text;
+                        const actions = document.createElement('div');
+                        actions.className = 'task-actions';
+
+                        const completeBtn = document.createElement('button');
+                        completeBtn.className = 'complete-btn';
+                        completeBtn.innerHTML = task.completed ? '✅ 已完成' : '🔘 完成请点击';
+                        if (task.completed) {
+                            completeBtn.disabled = true;
+                        } else if (!disableComplete) {
+                            completeBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                task.completed = true;
+                                document.getElementById('fireworkModalChild').style.display = 'flex';
+                                setTimeout(() => document.getElementById('fireworkModalChild').style.display = 'none', 1500);
+                                saveData();
+                                renderChild();
+                            });
+                        } else {
+                            completeBtn.disabled = true;
+                            completeBtn.style.opacity = '0.6';
+                        }
+
+                        actions.appendChild(completeBtn);
+                        item.appendChild(content);
+                        item.appendChild(actions);
+                        listDiv.appendChild(item);
+                    });
+
+                    if (tasks.length === 0) {
+                        const emptyMsg = document.createElement('p');
+                        emptyMsg.style.textAlign = 'center';
+                        emptyMsg.style.padding = '10px';
+                        emptyMsg.innerText = '✨ 今天没有任务';
+                        listDiv.appendChild(emptyMsg);
+                    }
+                    card.appendChild(listDiv);
+                    container.appendChild(card);
+                });
+            }
+
+            function renderChildCalendar() {
+                const year = childCurrentMonth.getFullYear();
+                const month = childCurrentMonth.getMonth();
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const startWeekday = firstDay.getDay();
+                const daysInMonth = lastDay.getDate();
+
+                const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+                document.getElementById('childCurrentMonthYear').innerText = year + '年 ' + monthNames[month];
+
+                let gridHtml = '';
+                const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                weekdays.forEach(w => gridHtml += `<div class="weekday">${w}</div>`);
+
+                for (let i = 0; i < startWeekday; i++) gridHtml += '<div></div>';
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+                    const { total, completed } = getDayStats(dateStr);
+                    const allCompleted = (total > 0 && completed === total);
+                    gridHtml += `<div class="cal-day ${allCompleted ? 'completed-mark' : ''}">${d}</div>`;
+                }
+                document.getElementById('childCalendarDays').innerHTML = gridHtml;
+            }
+
+            document.getElementById('fireworkModalChild').addEventListener('click', function() {
+                this.style.display = 'none';
+            });
+            document.getElementById('childSummaryBtn').addEventListener('click', function() {
+                const panel = document.getElementById('childCalendarPanel');
+                panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+                if (panel.style.display === 'block') renderChildCalendar();
+            });
+            document.getElementById('childPrevMonth').addEventListener('click', () => {
+                childCurrentMonth.setMonth(childCurrentMonth.getMonth() - 1);
+                renderChildCalendar();
+            });
+            document.getElementById('childNextMonth').addEventListener('click', () => {
+                childCurrentMonth.setMonth(childCurrentMonth.getMonth() + 1);
+                renderChildCalendar();
+            });
+
+            loadData();
+            renderChild();
+            setInterval(() => renderChild(), 60000);
+        })();
+    </script>
+</body>
+</html>
